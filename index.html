@@ -3,77 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RBLX Scout — Username Checker</title>
+  <title>RBLX Scout</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
-    <!-- Main area -->
-    <main class="main">
-      <header>
-        <h1>RBLX Scout</h1>
-        <p class="subtitle">Find rare / available Roblox usernames</p>
-      </header>
+    <header>
+      <h1>RBLX Scout</h1>
+      <p class="subtitle">Find available Roblox usernames</p>
+    </header>
 
-      <section class="controls">
-        <div class="input-row">
-          <input
-            type="text"
-            id="usernameInput"
-            placeholder="Enter usernames (comma or space separated)"
-            autocomplete="off"
-          />
-          <button id="checkBtn" class="btn primary">Check</button>
+    <section class="controls">
+      <div class="input-row">
+        <input type="text" id="usernameInput" placeholder="Enter usernames (space or comma separated)" autocomplete="off" />
+        <button id="checkBtn" class="btn primary">Check</button>
+      </div>
+
+      <div class="options-row">
+        <label class="option">
+          <input type="checkbox" id="allowUnderscore" checked />
+          Allow underscores (_)
+        </label>
+      </div>
+
+      <div class="gen-row">
+        <button id="genShortBtn" class="btn">Generate Short</button>
+        <button id="genAestheticBtn" class="btn">Generate Aesthetic</button>
+        <button id="clearBtn" class="btn danger">Clear</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="label">Checked</span><span id="checkedCount" class="value">0</span></div>
+        <div class="stat"><span class="label">Available</span><span id="availableCount" class="value available">0</span></div>
+        <div class="stat"><span class="label">Taken</span><span id="takenCount" class="value taken">0</span></div>
+        <div class="stat"><span class="label">Status</span><span id="statusText" class="value">Ready</span></div>
+      </div>
+    </section>
+
+    <section class="available-bar">
+      <div class="bar-header">
+        <h2>Available Names</h2>
+        <div class="bar-actions">
+          <button id="copyAllBtn" class="btn small" disabled>Copy All</button>
+          <button id="downloadBtn" class="btn small" disabled>Download</button>
         </div>
-
-        <div class="gen-row">
-          <button id="genShortBtn" class="btn">Generate Short (4-letter)</button>
-          <button id="genAestheticBtn" class="btn">Generate Aesthetic</button>
-          <button id="clearBtn" class="btn danger">Clear</button>
-        </div>
-
-        <div class="stats">
-          <div class="stat">
-            <span class="label">Checked</span>
-            <span id="checkedCount" class="value">0</span>
-          </div>
-          <div class="stat">
-            <span class="label">Available</span>
-            <span id="availableCount" class="value available">0</span>
-          </div>
-          <div class="stat">
-            <span class="label">Taken</span>
-            <span id="takenCount" class="value taken">0</span>
-          </div>
-          <div class="stat">
-            <span class="label">Status</span>
-            <span id="statusText" class="value">Ready</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="log-section">
-        <h2>Checked Names</h2>
-        <div id="log" class="log"></div>
-      </section>
-    </main>
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <h2>Available</h2>
-        <span id="sidebarCount" class="badge">0</span>
       </div>
       <div id="availableList" class="available-list">
-        <p class="empty">No available names yet</p>
+        <span class="empty">No available names yet</span>
       </div>
-      <div class="sidebar-footer">
-        <button id="copyAllBtn" class="btn small" disabled>Copy All</button>
-        <button id="downloadBtn" class="btn small" disabled>Download</button>
-      </div>
-    </aside>
-  </div>
+    </section>
 
+    <section class="log-section">
+      <h2>Checked Names</h2>
+      <div id="log" class="log"></div>
+    </section>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
