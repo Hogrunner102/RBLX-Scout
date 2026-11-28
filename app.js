@@ -12,7 +12,9 @@ const state = {
 const $ = (sel) => document.querySelector(sel);
 const usernameInput = $("#usernameInput");
 const checkBtn = $("#checkBtn");
-const genShortBtn = $("#genShortBtn");
+const gen3Btn = $("#gen3Btn");
+const gen4Btn = $("#gen4Btn");
+const gen5Btn = $("#gen5Btn");
 const genAestheticBtn = $("#genAestheticBtn");
 const clearBtn = $("#clearBtn");
 const allowUnderscore = $("#allowUnderscore");
@@ -145,9 +147,7 @@ async function runChecks(usernames) {
   if (state.isRunning) return;
   state.isRunning = true;
   statusText.textContent = "Checking\u2026";
-  checkBtn.disabled = true;
-  genShortBtn.disabled = true;
-  genAestheticBtn.disabled = true;
+  [checkBtn, gen3Btn, gen4Btn, gen5Btn, genAestheticBtn].forEach(b => b.disabled = true);
 
   for (const name of usernames) {
     await checkOne(name);
@@ -156,9 +156,7 @@ async function runChecks(usernames) {
 
   state.isRunning = false;
   statusText.textContent = "Done";
-  checkBtn.disabled = false;
-  genShortBtn.disabled = false;
-  genAestheticBtn.disabled = false;
+  [checkBtn, gen3Btn, gen4Btn, gen5Btn, genAestheticBtn].forEach(b => b.disabled = false);
 }
 
 function generateShort(count = 25, length = 4) {
@@ -196,7 +194,9 @@ usernameInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") checkBtn.click();
 });
 
-genShortBtn.onclick = () => runChecks(generateShort());
+gen3Btn.onclick = () => runChecks(generateShort(20, 3));
+gen4Btn.onclick = () => runChecks(generateShort(25, 4));
+gen5Btn.onclick = () => runChecks(generateShort(25, 5));
 genAestheticBtn.onclick = () => runChecks(generateAesthetic());
 
 clearBtn.onclick = () => {
