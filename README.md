@@ -1,28 +1,44 @@
 # RBLX Scout
 
-Simple web-based Roblox username availability checker.
+Reliable Roblox username availability checker.
 
-## Features
+## Install
 
-- Runs in the browser
-- Sidebar showing all available names
-- Live counters: Checked / Available / Taken
-- Log of every name that was checked
-- Generate short (4-letter) names
-- Generate aesthetic-style names
-- Copy or download available names
+```bash
+pip install -r requirements.txt
+```
 
-## How to use
+## Usage
 
-1. Open **index.html** in your browser  
-   (on GitHub: click the file → click the ⋯ button → **View**)
+### Check specific names
+```bash
+python scout.py coolname rareuser xoxo
+```
 
-2. Type usernames and press **Check**, or click the generate buttons.
+### Generate & check short names
+```bash
+python scout.py -g 30 -l 4      # 30 random 4-letter names
+python scout.py -g 20 -l 3      # 20 random 3-letter names
+python scout.py -g 25 -l 5      # 25 random 5-letter names
+```
 
-That’s it.
+### Aesthetic names
+```bash
+python scout.py -a 20
+```
 
-## Files
+### Roblox_ style names
+```bash
+python scout.py -r 20
+```
 
-- `index.html` – the page
-- `style.css` – styling
-- `app.js` – the logic
+### From a file
+```bash
+python scout.py -f names.txt -o available.txt
+```
+
+## Notes
+
+- Results come straight from Roblox’s official API
+- Available names are saved to `available.txt` by default
+- Keep the delay (default 0.6s) so you don’t get rate-limited

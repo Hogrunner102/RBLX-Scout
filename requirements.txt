@@ -1,1 +1,1 @@
-# Python version removed. Use the web version (index.html) instead.
+requests>=2.28.0
