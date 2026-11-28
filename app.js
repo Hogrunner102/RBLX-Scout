@@ -1,10 +1,10 @@
 const VALIDATE_URL = "https://auth.roblox.com/v1/usernames/validate";
 
-// Try multiple proxies if one fails
+// Working free proxies
 const PROXIES = [
-  "https://corsproxy.io/?",
   "https://api.allorigins.win/raw?url=",
-  "https://cors-anywhere.herokuapp.com/"
+  "https://corsproxy.org/?",
+  "https://thingproxy.freeboard.io/fetch/"
 ];
 
 const state = {
@@ -109,9 +109,14 @@ async function fetchWithProxy(username) {
 
   for (const proxy of PROXIES) {
     try {
-      const url = proxy.includes("allorigins")
-        ? proxy + encodeURIComponent(VALIDATE_URL)
-        : proxy + encodeURIComponent(VALIDATE_URL);
+      let url;
+      if (proxy.includes("allorigins")) {
+        url = proxy + encodeURIComponent(VALIDATE_URL);
+      } else if (proxy.includes("thingproxy")) {
+        url = proxy + VALIDATE_URL;
+      } else {
+        url = proxy + encodeURIComponent(VALIDATE_URL);
+      }
 
       const res = await fetch(url, {
         method: "POST",
@@ -124,20 +129,21 @@ async function fetchWithProxy(username) {
 
       if (!res.ok) continue;
 
-      const data = await res.json();
+      let data = await res.json();
 
-      // Handle allorigins which wraps the response
-      const realData = data.contents ? JSON.parse(data.contents) : data;
+      // allorigins sometimes wraps it
+      if (data.contents) {
+        try { data = JSON.parse(data.contents); } catch(e) {}
+      }
 
-      if (typeof realData.code === "number") {
-        return realData;
+      if (typeof data.code === "number") {
+        return data;
       }
     } catch (e) {
-      // try next proxy
       continue;
     }
   }
-  return null; // all proxies failed
+  return null;
 }
 
 async function checkOne(username) {
@@ -156,7 +162,7 @@ async function checkOne(username) {
   state.checked++;
 
   if (!data) {
-    addLog(username, "error", "proxy failed \u2013 try again");
+    addLog(username, "error", "proxy failed \u2013 try again later");
     updateStats();
     return;
   }
@@ -173,7 +179,6 @@ async function checkOne(username) {
   } else if (code === 2) {
     addLog(username, "inappropriate", message);
   } else {
-    // Unknown code – show the actual message so user can see what happened
     addLog(username, "error", `code ${code}: ${message}`);
   }
 
@@ -188,7 +193,7 @@ async function runChecks(usernames) {
 
   for (const name of usernames) {
     await checkOne(name);
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 600));
   }
 
   state.isRunning = false;
