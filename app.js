@@ -1,5 +1,11 @@
 const VALIDATE_URL = "https://auth.roblox.com/v1/usernames/validate";
-const PROXY = "https://corsproxy.io/?";
+
+// Try multiple proxies if one fails
+const PROXIES = [
+  "https://corsproxy.io/?",
+  "https://api.allorigins.win/raw?url=",
+  "https://cors-anywhere.herokuapp.com/"
+];
 
 const state = {
   checked: 0,
@@ -46,7 +52,8 @@ function addLog(username, status, message = "") {
     status === "available" ? "\u2713 AVAILABLE" :
     status === "taken" ? "\u2717 taken" :
     status === "inappropriate" ? "\u26a0 filtered" :
-    status === "invalid" ? "\u00b7 invalid" : "\u00b7 error";
+    status === "invalid" ? "\u00b7 invalid" :
+    status === "error" ? "\u00b7 error" : "\u00b7 ???";
 
   const nameSpan = document.createElement("span");
   nameSpan.className = "name";
@@ -93,6 +100,46 @@ function isValidFormat(username) {
   return true;
 }
 
+async function fetchWithProxy(username) {
+  const payload = {
+    username,
+    birthday: "2005-06-15T00:00:00.000Z",
+    context: "Signup",
+  };
+
+  for (const proxy of PROXIES) {
+    try {
+      const url = proxy.includes("allorigins")
+        ? proxy + encodeURIComponent(VALIDATE_URL)
+        : proxy + encodeURIComponent(VALIDATE_URL);
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-requested-with": "XMLHttpRequest",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) continue;
+
+      const data = await res.json();
+
+      // Handle allorigins which wraps the response
+      const realData = data.contents ? JSON.parse(data.contents) : data;
+
+      if (typeof realData.code === "number") {
+        return realData;
+      }
+    } catch (e) {
+      // try next proxy
+      continue;
+    }
+  }
+  return null; // all proxies failed
+}
+
 async function checkOne(username) {
   username = username.trim();
   if (!username) return;
@@ -104,43 +151,32 @@ async function checkOne(username) {
     return;
   }
 
-  const payload = {
-    username,
-    birthday: "2005-06-15T00:00:00.000Z",
-    context: "Signup",
-  };
+  const data = await fetchWithProxy(username);
 
-  try {
-    const res = await fetch(PROXY + encodeURIComponent(VALIDATE_URL), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-requested-with": "XMLHttpRequest",
-      },
-      body: JSON.stringify(payload),
-    });
+  state.checked++;
 
-    const data = await res.json();
-    const code = data.code;
-    const message = data.message || "";
-
-    state.checked++;
-
-    if (code === 0) {
-      addLog(username, "available", message);
-      addAvailable(username);
-    } else if (code === 1) {
-      state.taken++;
-      addLog(username, "taken", message);
-    } else if (code === 2) {
-      addLog(username, "inappropriate", message);
-    } else {
-      addLog(username, "invalid", message);
-    }
-  } catch (err) {
-    state.checked++;
-    addLog(username, "error", err.message || "network error");
+  if (!data) {
+    addLog(username, "error", "proxy failed \u2013 try again");
+    updateStats();
+    return;
   }
+
+  const code = data.code;
+  const message = data.message || "";
+
+  if (code === 0) {
+    addLog(username, "available", message);
+    addAvailable(username);
+  } else if (code === 1) {
+    state.taken++;
+    addLog(username, "taken", message);
+  } else if (code === 2) {
+    addLog(username, "inappropriate", message);
+  } else {
+    // Unknown code – show the actual message so user can see what happened
+    addLog(username, "error", `code ${code}: ${message}`);
+  }
+
   updateStats();
 }
 
@@ -152,7 +188,7 @@ async function runChecks(usernames) {
 
   for (const name of usernames) {
     await checkOne(name);
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 500));
   }
 
   state.isRunning = false;
