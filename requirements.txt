@@ -1,1 +1,1 @@
-aiohttp>=3.9.0
+# Python version removed. Use the web version (index.html) instead.
