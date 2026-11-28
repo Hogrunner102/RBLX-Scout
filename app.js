@@ -16,6 +16,7 @@ const gen3Btn = $("#gen3Btn");
 const gen4Btn = $("#gen4Btn");
 const gen5Btn = $("#gen5Btn");
 const genAestheticBtn = $("#genAestheticBtn");
+const genRobloxBtn = $("#genRobloxBtn");
 const clearBtn = $("#clearBtn");
 const allowUnderscore = $("#allowUnderscore");
 const logEl = $("#log");
@@ -147,7 +148,7 @@ async function runChecks(usernames) {
   if (state.isRunning) return;
   state.isRunning = true;
   statusText.textContent = "Checking\u2026";
-  [checkBtn, gen3Btn, gen4Btn, gen5Btn, genAestheticBtn].forEach(b => b.disabled = true);
+  [checkBtn, gen3Btn, gen4Btn, gen5Btn, genAestheticBtn, genRobloxBtn].forEach(b => b.disabled = true);
 
   for (const name of usernames) {
     await checkOne(name);
@@ -156,7 +157,7 @@ async function runChecks(usernames) {
 
   state.isRunning = false;
   statusText.textContent = "Done";
-  [checkBtn, gen3Btn, gen4Btn, gen5Btn, genAestheticBtn].forEach(b => b.disabled = false);
+  [checkBtn, gen3Btn, gen4Btn, gen5Btn, genAestheticBtn, genRobloxBtn].forEach(b => b.disabled = false);
 }
 
 function generateShort(count = 25, length = 4) {
@@ -184,6 +185,21 @@ function generateAesthetic(count = 20) {
   return [...names];
 }
 
+function generateRoblox(count = 20) {
+  const names = new Set();
+  const letters = "abcdefghijklmnopqrstuvwxyz0123456789";
+  while (names.size < count) {
+    const len = 3 + Math.floor(Math.random() * 4);
+    let suffix = "";
+    for (let i = 0; i < len; i++) {
+      suffix += letters[Math.floor(Math.random() * letters.length)];
+    }
+    const name = "Roblox_" + suffix;
+    if (name.length <= 20) names.add(name);
+  }
+  return [...names];
+}
+
 checkBtn.onclick = () => {
   const raw = usernameInput.value.trim();
   if (!raw) return;
@@ -198,6 +214,7 @@ gen3Btn.onclick = () => runChecks(generateShort(20, 3));
 gen4Btn.onclick = () => runChecks(generateShort(25, 4));
 gen5Btn.onclick = () => runChecks(generateShort(25, 5));
 genAestheticBtn.onclick = () => runChecks(generateAesthetic());
+genRobloxBtn.onclick = () => runChecks(generateRoblox());
 
 clearBtn.onclick = () => {
   state.checked = 0;
